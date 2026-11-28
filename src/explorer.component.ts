@@ -87,7 +87,7 @@ export class AppComponent implements AfterViewInit,OnDestroy{
  this.createOrbitVisual(p.id,orbit);
  });
  window.addEventListener('keydown',this.onKeyDown);this.renderer.domElement.addEventListener('pointerdown',this.onDown);this.renderer.domElement.addEventListener('pointerup',this.onUp);
- this.observer=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(w&&h){this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer!.setSize(w,h);}});this.observer.observe(host);this.overviewActive=true;this.startFlight(new THREE.Vector3(0,155,215),new THREE.Vector3(),true);this.applyQuality();this.frame=requestAnimationFrame(this.renderFrame);void this.loadEphemeris(this.simulationDate);fetch('http://localhost:8080/api/planets').then(response=>response.ok?response.json():Promise.reject('Backend offline')).then((data:Planet[])=>{if(data.length===8)this.planets=data;}).catch(()=>{console.info('OrbitLab: backend unavailable, using local planet catalog');});
+ this.observer=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(w&&h){this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer!.setSize(w,h);}});this.observer.observe(host);this.overviewActive=true;this.startFlight(new THREE.Vector3(0,155,215),new THREE.Vector3(),true);this.applyQuality();this.frame=requestAnimationFrame(this.renderFrame);void this.loadEphemeris(this.simulationDate);fetch('https://orbitlab-backend-git-main-ahmed-braieks-projects.vercel.app/api/planets').then(response=>response.ok?response.json():Promise.reject('Backend offline')).then((data:Planet[])=>{if(data.length===8)this.planets=data;}).catch(()=>{console.info('OrbitLab: backend unavailable, using local planet catalog');});
  }
  private createStarField(){
   // Stylized distance-layered stars: subtle independent scintillation, not actual atmospheric twinkling in space.
@@ -198,7 +198,7 @@ export class AppComponent implements AfterViewInit,OnDestroy{
  async loadEphemeris(date:string){
   const request=++this.requestCounter;this.scienceStatus='LOADING NASA/JPL HORIZONS VECTORS';this.ephemerisReady=false;this.speed=1;this.fraction=0;
   try {
-   const response=await fetch('http://localhost:8080/api/ephemerides?date='+encodeURIComponent(date));
+   const response=await fetch('https://orbitlab-backend-git-main-ahmed-braieks-projects.vercel.app/api/ephemerides?date='+encodeURIComponent(date));
    if(!response.ok)throw new Error('JPL backend HTTP '+response.status);
    const data=await response.json() as Ephemeris;
    if(!Array.isArray(data.bodies)||data.bodies.length!==8||data.bodies.some(b=>b.positionsAu?.length!==3))throw Error('Incomplete ephemerides response');
@@ -233,7 +233,7 @@ export class AppComponent implements AfterViewInit,OnDestroy{
    world.group.position.copy(a.lerp(b,this.fraction));
   }
  }
- async toggleAsteroids(){this.asteroidsVisible=!this.asteroidsVisible;if(!this.asteroidsVisible)return;this.asteroidStatus='Loading from Spring Boot and NASA/JPL...';try{const res=await fetch('http://localhost:8080/api/asteroids/close-approaches');if(!res.ok)throw Error('Backend returned '+res.status);const payload=await res.json() as {asteroids:Record<string,string>[],cached?:boolean};this.asteroids=payload.asteroids??[];this.asteroidStatus=payload.cached?'Showing cached JPL data':'NASA/JPL data received from Java backend';}catch(e){this.asteroidStatus='Could not load JPL data. Check backend connection.';}}
+ async toggleAsteroids(){this.asteroidsVisible=!this.asteroidsVisible;if(!this.asteroidsVisible)return;this.asteroidStatus='Loading from Spring Boot and NASA/JPL...';try{const res=await fetch('https://orbitlab-backend-git-main-ahmed-braieks-projects.vercel.app/api/asteroids/close-approaches');if(!res.ok)throw Error('Backend returned '+res.status);const payload=await res.json() as {asteroids:Record<string,string>[],cached?:boolean};this.asteroids=payload.asteroids??[];this.asteroidStatus=payload.cached?'Showing cached JPL data':'NASA/JPL data received from Java backend';}catch(e){this.asteroidStatus='Could not load JPL data. Check backend connection.';}}
  focus(id:string,immediate=false){
  this.selected=id;this.overviewActive=false;
  const w=this.worlds.find(x=>x.p.id===id);if(!w||!this.controls)return;
