@@ -31,7 +31,7 @@ export class ObservatoryComponent implements OnInit{
  @Input() selectedId='earth';@Input() selectedName='Earth';@Output() close=new EventEmitter<void>();
  favorites:Favorite[]=[];lists:ObservatoryList[]=[];entries:ListEntry[]=[];openListId?:number;
  newListName='';busy=false;error='';notice='';
- private readonly base='http://localhost:8080/api/observatory';
+ private readonly base='https://orbitlab-backend-git-main-ahmed-braieks-projects.vercel.app/api/observatory';
  get isFavorite(){return this.favorites.some(f=>f.objectType==='planet'&&f.objectId===this.selectedId);}
  get listedSelected(){return this.entries.some(e=>e.objectType==='planet'&&e.objectId===this.selectedId);}
  ngOnInit(){void this.refresh();}
