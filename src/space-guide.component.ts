@@ -55,7 +55,7 @@ export class SpaceGuideComponent implements OnInit,OnDestroy {
  private timer?:ReturnType<typeof setInterval>;
  private readonly maxRevealSteps=80;
  private scrollChat(force=false){const el=this.historyPanel?.nativeElement;if(!el)return;const nearBottom=el.scrollHeight-el.scrollTop-el.clientHeight<140;if(force||nearBottom)requestAnimationFrame(()=>{if(force||el.scrollHeight-el.scrollTop-el.clientHeight<180)el.scrollTop=el.scrollHeight;});}
- private readonly api='http://localhost:8080/api/space-guide';
+ private readonly api='https://orbitlab-backend-git-main-ahmed-braieks-projects.vercel.app/api/space-guide';
  async ngOnInit(){
   try{const res=await fetch(this.api+'/status');if(res.ok){const data=await res.json() as {configured:boolean;provider?:string;groqModel?:string;model?:string};this.configured=data.configured;this.providerLabel=(data.provider||'AI').toUpperCase();this.modelLabel=(data.provider==='groq'?data.groqModel:data.model)||'AI ASSISTANT';}}
   catch{this.error='Spring Boot is offline. Start the backend at localhost:8080.';}
