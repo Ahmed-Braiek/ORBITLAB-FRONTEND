@@ -1,0 +1,62 @@
+name: Download planetary textures
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/download-planet-textures.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: planetary-textures-main
+  cancel-in-progress: false
+
+jobs:
+  download-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download planetary texture maps
+        shell: pwsh
+        run: ./scripts/download-textures.ps1
+
+      - name: Validate all texture files
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            mercury.jpg venus.jpg earth.jpg earth-night.jpg earth-clouds.jpg
+            mars.jpg jupiter.jpg saturn.jpg uranus.jpg neptune.jpg
+          )
+          for file in "${files[@]}"; do
+            path="public/textures/$file"
+            if [[ ! -s "$path" ]]; then
+              echo "::error::Missing texture: $path"
+              exit 1
+            fi
+            size=$(wc -c < "$path")
+            if (( size < 50000 )); then
+              echo "::error::Texture download looks incomplete: $path ($size bytes)"
+              exit 1
+            fi
+            echo "Validated $path ($size bytes)"
+          done
+
+      - name: Commit texture maps to main
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          branch: main
+          commit_message: "Add realistic planetary texture maps"
+          file_pattern: public/textures/*.jpg
+          commit_user_name: github-actions[bot]
+          commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          skip_dirty_check: false
